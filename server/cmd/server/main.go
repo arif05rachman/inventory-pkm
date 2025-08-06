@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"puskesmas/internal/config"
+	"puskesmas/internal/middleware"
 	"puskesmas/internal/routes"
 	"puskesmas/pkg/database"
 
@@ -34,6 +35,9 @@ func main() {
 
 	// Initialize router
 	router := gin.Default()
+
+	// Add CORS middleware
+	router.Use(middleware.StrictOriginCORS(cfg.AllowedOrigins))
 
 	// Setup routes
 	routes.SetupRoutes(router, db)
