@@ -36,6 +36,10 @@ func main() {
 	// Initialize router
 	router := gin.Default()
 
+	// Configure Gin to handle trailing slashes
+	router.RedirectTrailingSlash = false
+	router.RedirectFixedPath = false
+
 	// Add CORS middleware
 	router.Use(middleware.StrictOriginCORS(cfg.AllowedOrigins))
 
