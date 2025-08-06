@@ -16,6 +16,11 @@ import MainLayout from "@/components/Layout/MainLayout";
 import LoginPage from "@/pages/Auth/LoginPage";
 import DashboardPage from "@/pages/Dashboard/DashboardPage";
 import PatientsPage from "@/pages/Patients/PatientsPage";
+import InventoryPage from "@/pages/Inventory";
+import MedicinesPage from "@/pages/Medicines";
+import MedicalRecordsPage from "@/pages/MedicalRecords";
+import AppointmentsPage from "@/pages/Appointments";
+import SettingsPage from "@/pages/Settings";
 
 // Store
 import { useAuthStore } from "@/store/authStore";
@@ -93,32 +98,12 @@ const App: React.FC = () => {
               <Route index element={<Navigate to="/dashboard" replace />} />
               <Route path="dashboard" element={<DashboardPage />} />
               <Route path="patients" element={<PatientsPage />} />
-
-              {/* Placeholder routes for other pages */}
-              <Route
-                path="appointments"
-                element={<div>Appointments Page (Coming Soon)</div>}
-              />
-              <Route
-                path="medical-records"
-                element={<div>Medical Records Page (Coming Soon)</div>}
-              />
-              <Route
-                path="medicines"
-                element={<div>Medicines Page (Coming Soon)</div>}
-              />
-              <Route
-                path="inventory"
-                element={<div>Inventory Page (Coming Soon)</div>}
-              />
-              <Route
-                path="settings"
-                element={<div>Settings Page (Coming Soon)</div>}
-              />
-              <Route
-                path="profile"
-                element={<div>Profile Page (Coming Soon)</div>}
-              />
+              <Route path="appointments" element={<AppointmentsPage />} />
+              <Route path="medical-records" element={<MedicalRecordsPage />} />
+              <Route path="medicines" element={<MedicinesPage />} />
+              <Route path="inventory" element={<InventoryPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="profile" element={<SettingsPage />} />
             </Route>
 
             {/* Catch all route */}

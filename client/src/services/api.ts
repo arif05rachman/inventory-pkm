@@ -146,6 +146,10 @@ class ApiService {
     );
   }
 
+  async getAppointment(id: string) {
+    return this.get<{ appointment: any }>(`/appointments/${id}`);
+  }
+
   async createAppointment(appointmentData: any) {
     return this.post<{ appointment: any }>("/appointments", appointmentData);
   }
@@ -167,6 +171,10 @@ class ApiService {
       "/medical-records",
       params
     );
+  }
+
+  async getMedicalRecord(id: string) {
+    return this.get<{ medical_record: any }>(`/medical-records/${id}`);
   }
 
   async createMedicalRecord(recordData: any) {
@@ -202,8 +210,11 @@ class ApiService {
   }
 
   // Inventory methods
-  async getInventories() {
-    return this.get<{ inventories: any[] }>("/inventories");
+  async getInventories(params?: { page?: number; limit?: number }) {
+    return this.get<{ inventories: any[]; page: number; limit: number }>(
+      "/inventories",
+      params
+    );
   }
 
   async createInventory(inventoryData: any) {
