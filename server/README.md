@@ -1,126 +1,284 @@
-# Puskesmas Management System
+# Puskesmas Management System API
 
-A comprehensive healthcare management system for community health centers (Puskesmas) built with Go, Gin, and PostgreSQL.
+Sistem manajemen puskesmas berbasis REST API yang dibangun dengan Go, Gin framework, dan PostgreSQL. Sistem ini menyediakan fitur autentikasi, manajemen inventori obat, dan manajemen pengguna untuk pusat kesehatan masyarakat.
 
-## Features
+## 🚀 Fitur Utama
 
-- **User Management**: Authentication and authorization with JWT
-- **Patient Management**: Complete patient records and medical history
-- **Appointment System**: Schedule and manage patient appointments
-- **Medical Records**: Digital health records and prescriptions
-- **Inventory Management**: Medicine and medical supply tracking
-- **Reporting**: Analytics and health statistics
-- **API Documentation**: RESTful API with comprehensive endpoints
+- **Autentikasi & Otorisasi**: Login/register dengan JWT token
+- **Manajemen Inventori**: CRUD operasi untuk obat dan peralatan medis
+- **Manajemen Pengguna**: Sistem role-based (admin, doctor, nurse)
+- **Database Management**: PostgreSQL dengan GORM ORM
+- **RESTful API**: Endpoint yang konsisten dan mudah digunakan
+- **Docker Support**: Containerisasi untuk deployment yang mudah
 
-## Tech Stack
+## 🛠️ Teknologi yang Digunakan
 
-- **Backend**: Go 1.21+
+- **Backend**: Go 1.23
 - **Framework**: Gin Web Framework
-- **Database**: PostgreSQL with GORM
-- **Authentication**: JWT
-- **Environment**: Docker support
+- **Database**: PostgreSQL 15
+- **ORM**: GORM v1.25.4
+- **Authentication**: JWT (JSON Web Tokens)
+- **Containerization**: Docker & Docker Compose
+- **Environment**: godotenv untuk konfigurasi
 
-## Project Structure
+## 📋 Prasyarat
 
-```
-puskesmas/
-├── cmd/
-│   └── server/
-│       └── main.go
-├── internal/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── repositories/
-│   ├── routes/
-│   └── services/
-├── pkg/
-│   ├── database/
-│   ├── utils/
-│   └── validators/
-├── docs/
-├── migrations/
-├── .env.example
-├── docker-compose.yml
-├── Dockerfile
-├── go.mod
-└── README.md
-```
+- Go 1.23 atau lebih baru
+- Docker & Docker Compose
+- Git
 
-## Getting Started
+## 🚀 Instalasi & Setup
 
-### Prerequisites
-
-- Go 1.21 or higher
-- PostgreSQL 12 or higher
-- Docker (optional)
-
-### Installation
-
-1. Clone the repository:
+### 1. Clone Repository
 
 ```bash
 git clone <repository-url>
-cd puskesmas
+cd puskesmas/project/server
 ```
 
-2. Install dependencies:
+### 2. Setup Environment
+
+```bash
+# Copy file environment
+cp env.example .env
+
+# Edit konfigurasi database jika diperlukan
+nano .env
+```
+
+### 3. Install Dependencies
 
 ```bash
 go mod tidy
+go mod download
 ```
 
-3. Set up environment variables:
+### 4. Jalankan Database
 
 ```bash
-cp .env.example .env
-# Edit .env with your database credentials
+# Start PostgreSQL dengan Docker
+docker-compose up -d db
+
+# Tunggu beberapa detik untuk database siap
+sleep 5
 ```
 
-4. Run database migrations:
+### 5. Seed Database
 
 ```bash
-go run cmd/server/main.go migrate
+# Jalankan script seeding untuk data awal
+DATABASE_URL=postgres://postgres:password@localhost:5433/puskesmas?sslmode=disable go run scripts/seed.go
 ```
 
-5. Start the server:
+### 6. Jalankan Server
 
 ```bash
-go run cmd/server/main.go
+# Development mode
+DATABASE_URL=postgres://postgres:password@localhost:5433/puskesmas?sslmode=disable go run cmd/server/main.go
+
+# Atau menggunakan Makefile
+make run
 ```
 
-The server will start on `http://localhost:8080`
+## 🐳 Docker Deployment
 
-### Docker Setup
+### Jalankan dengan Docker Compose
 
 ```bash
+# Build dan jalankan semua service
 docker-compose up -d
+
+# Lihat logs
+docker-compose logs -f
+
+# Stop services
+docker-compose down
 ```
 
-## API Documentation
+## 📊 Data Awal
 
-The API documentation is available at `/swagger/index.html` when running the server.
+Setelah menjalankan seeding script, sistem akan memiliki data berikut:
 
-### Main Endpoints
+### Users (Password: `password123`)
 
-- `POST /api/auth/login` - User authentication
-- `POST /api/auth/register` - User registration
-- `GET /api/patients` - Get all patients
-- `POST /api/patients` - Create new patient
-- `GET /api/appointments` - Get all appointments
-- `POST /api/appointments` - Create new appointment
-- `GET /api/medical-records` - Get medical records
-- `POST /api/medical-records` - Create medical record
+- **admin** - Administrator (admin@puskesmas.com)
+- **doctor1** - Dr. Jane Smith (doctor1@puskesmas.com)
+- **nurse1** - Nurse John Doe (nurse1@puskesmas.com)
 
-## Contributing
+### Inventory Items
 
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+- Paracetamol (100 tablet)
+- Amoxicillin (50 capsule)
+- Omeprazole (75 capsule)
 
-## License
+## 🔧 Konfigurasi
 
-This project is licensed under the MIT License.
+### Environment Variables
+
+```env
+# Database Configuration
+DATABASE_URL=postgres://postgres:password@localhost:5433/puskesmas?sslmode=disable
+
+# JWT Configuration
+JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+
+# Server Configuration
+PORT=8080
+ENVIRONMENT=development
+
+# Optional: Logging
+LOG_LEVEL=info
+```
+
+### Database Configuration
+
+- **Host**: localhost
+- **Port**: 5433 (default PostgreSQL: 5432)
+- **Database**: puskesmas
+- **Username**: postgres
+- **Password**: password
+
+## 🧪 Testing API
+
+### Health Check
+
+```bash
+curl http://localhost:8080/health
+```
+
+### Login
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"admin","password":"password123"}'
+```
+
+### Get Inventories (dengan token)
+
+```bash
+curl -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  http://localhost:8080/api/inventories
+```
+
+## 📁 Struktur Proyek
+
+```
+server/
+├── cmd/
+│   └── server/
+│       └── main.go              # Entry point aplikasi
+├── internal/
+│   ├── config/
+│   │   └── config.go           # Konfigurasi aplikasi
+│   ├── controllers/
+│   │   ├── auth_controller.go   # Controller autentikasi
+│   │   └── inventory_controller.go # Controller inventori
+│   ├── middleware/
+│   │   ├── auth.go             # Middleware autentikasi
+│   │   └── cors.go             # Middleware CORS
+│   ├── models/
+│   │   ├── user.go             # Model pengguna
+│   │   └── inventory.go        # Model inventori
+│   └── routes/
+│       └── routes.go           # Definisi routes
+├── pkg/
+│   ├── database/
+│   │   └── database.go         # Konfigurasi database
+│   └── utils/
+│       └── password.go        # Utility password hashing
+├── scripts/
+│   └── seed.go                 # Script seeding database
+├── docker-compose.yml          # Konfigurasi Docker
+├── Dockerfile                  # Docker image configuration
+├── Makefile                    # Build commands
+└── README.md                   # Dokumentasi ini
+```
+
+## 🔐 Autentikasi
+
+Sistem menggunakan JWT (JSON Web Tokens) untuk autentikasi:
+
+1. **Login**: POST `/api/auth/login` dengan username/password
+2. **Token**: Response berisi JWT token
+3. **Authorization**: Gunakan token di header `Authorization: Bearer <token>`
+
+### Role-based Access
+
+- **admin**: Akses penuh ke semua fitur
+- **doctor**: Akses ke inventori dan data pasien
+- **nurse**: Akses terbatas ke inventori
+
+## 🚀 Deployment
+
+### Production Deployment
+
+1. Set environment variables untuk production
+2. Gunakan database production yang aman
+3. Set `GIN_MODE=release`
+4. Gunakan HTTPS
+5. Setup reverse proxy (nginx)
+
+### Environment Variables untuk Production
+
+```env
+ENVIRONMENT=production
+DATABASE_URL=postgres://user:password@prod-db:5432/puskesmas
+JWT_SECRET=your-super-secure-secret-key
+PORT=8080
+```
+
+## 🐛 Troubleshooting
+
+### Database Connection Issues
+
+```bash
+# Check database status
+docker-compose ps
+
+# Check database logs
+docker-compose logs db
+
+# Restart database
+docker-compose restart db
+```
+
+### Port Conflicts
+
+Jika port 5432 sudah digunakan, edit `docker-compose.yml`:
+
+```yaml
+ports:
+  - "5433:5432" # Gunakan port 5433
+```
+
+### Permission Issues
+
+```bash
+# Fix Docker permissions
+sudo chown -R $USER:$USER .
+```
+
+## 📝 API Documentation
+
+Lihat [API.md](docs/API.md) untuk dokumentasi lengkap API endpoints.
+
+## 🤝 Contributing
+
+1. Fork repository
+2. Create feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to branch (`git push origin feature/AmazingFeature`)
+5. Open Pull Request
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information.
+
+## 📞 Support
+
+Untuk pertanyaan atau dukungan, silakan buat issue di repository ini.
+
+---
+
+**Dibuat dengan ❤️ untuk Puskesmas Indonesia**

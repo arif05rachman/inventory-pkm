@@ -1,12 +1,13 @@
 # Puskesmas Project Structure
 
 ## Overview
+
 This is a comprehensive healthcare management system for community health centers (Puskesmas) built with Go, Gin, and PostgreSQL.
 
 ## Directory Structure
 
 ```
-puskesmas/
+server/
 ├── cmd/
 │   └── server/
 │       └── main.go                 # Application entry point
@@ -15,20 +16,13 @@ puskesmas/
 │   │   └── config.go              # Configuration management
 │   ├── controllers/
 │   │   ├── auth_controller.go     # Authentication endpoints
-│   │   ├── patient_controller.go  # Patient management
-│   │   ├── appointment_controller.go # Appointment management
-│   │   ├── medical_record_controller.go # Medical records
-│   │   ├── medicine_controller.go # Medicine management
-│   │   ├── inventory_controller.go # Inventory management
-│   │   └── auth_controller_test.go # Tests for auth controller
+│   │   ├── auth_controller_test.go # Tests for auth controller
+│   │   └── inventory_controller.go # Inventory management
 │   ├── middleware/
-│   │   └── auth.go                # JWT authentication middleware
+│   │   ├── auth.go                # JWT authentication middleware
+│   │   └── cors.go                # CORS middleware
 │   ├── models/
 │   │   ├── user.go                # User model
-│   │   ├── patient.go             # Patient model
-│   │   ├── appointment.go         # Appointment model
-│   │   ├── medical_record.go      # Medical record model
-│   │   ├── medicine.go            # Medicine model
 │   │   └── inventory.go           # Inventory model
 │   └── routes/
 │       └── routes.go              # API route definitions
@@ -40,7 +34,13 @@ puskesmas/
 ├── scripts/
 │   └── seed.go                    # Database seeding script
 ├── docs/
-│   └── API.md                     # Comprehensive API documentation
+│   ├── API.md                     # Comprehensive API documentation
+│   ├── DEPLOYMENT.md              # Deployment guide
+│   ├── DEVELOPMENT.md             # Development guide
+│   ├── QUICK_START.md             # Quick start guide
+│   └── Puskesmas_API.postman_collection.json # Postman collection
+├── bin/
+│   └── puskesmas                  # Compiled binary
 ├── go.mod                         # Go module definition
 ├── go.sum                         # Go module checksums
 ├── README.md                      # Project overview and setup
@@ -54,6 +54,7 @@ puskesmas/
 ## Key Components
 
 ### 1. Models (internal/models/)
+
 - **User**: Authentication and user management
 - **Patient**: Patient information and demographics
 - **Appointment**: Scheduling and appointment management
@@ -62,6 +63,7 @@ puskesmas/
 - **Inventory**: Stock management and tracking
 
 ### 2. Controllers (internal/controllers/)
+
 - **AuthController**: Login, register, and profile management
 - **PatientController**: CRUD operations for patients
 - **AppointmentController**: Appointment scheduling and management
@@ -70,138 +72,68 @@ puskesmas/
 - **InventoryController**: Stock and inventory management
 
 ### 3. Middleware (internal/middleware/)
+
 - **AuthMiddleware**: JWT token validation and user authentication
 
 ### 4. Database (pkg/database/)
+
 - **Database connection**: PostgreSQL with GORM
 - **Auto-migration**: Automatic table creation and schema updates
 
 ### 5. Utilities (pkg/utils/)
+
 - **Password utilities**: Secure password hashing and verification
 
 ## API Endpoints
 
+### Health Check
+
+- `GET /health` - Server health check
+
 ### Authentication
+
 - `POST /api/auth/login` - User login
 - `POST /api/auth/register` - User registration
-- `GET /api/auth/profile` - Get user profile
+- `GET /api/auth/profile` - Get user profile (protected)
 
-### Patients
-- `GET /api/patients` - List all patients
-- `GET /api/patients/:id` - Get patient by ID
-- `POST /api/patients` - Create new patient
-- `PUT /api/patients/:id` - Update patient
-- `DELETE /api/patients/:id` - Delete patient
+### Inventory (Protected)
 
-### Appointments
-- `GET /api/appointments` - List all appointments
-- `GET /api/appointments/:id` - Get appointment by ID
-- `POST /api/appointments` - Create new appointment
-- `PUT /api/appointments/:id` - Update appointment
-- `DELETE /api/appointments/:id` - Delete appointment
-
-### Medical Records
-- `GET /api/medical-records` - List all medical records
-- `GET /api/medical-records/:id` - Get medical record by ID
-- `POST /api/medical-records` - Create new medical record
-- `PUT /api/medical-records/:id` - Update medical record
-- `DELETE /api/medical-records/:id` - Delete medical record
-
-### Medicines
-- `GET /api/medicines` - List all medicines
-- `GET /api/medicines/:id` - Get medicine by ID
-- `POST /api/medicines` - Create new medicine
-- `PUT /api/medicines/:id` - Update medicine
-- `DELETE /api/medicines/:id` - Delete medicine
-
-### Inventory
 - `GET /api/inventories` - List all inventory items
+- `GET /api/inventories/` - List all inventory items (with trailing slash)
 - `GET /api/inventories/:id` - Get inventory by ID
 - `POST /api/inventories` - Create new inventory item
+- `POST /api/inventories/` - Create new inventory item (with trailing slash)
 - `PUT /api/inventories/:id` - Update inventory item
 - `DELETE /api/inventories/:id` - Delete inventory item
 
 ## Database Schema
 
 ### Users Table
+
 - id (UUID, Primary Key)
 - username (String, Unique)
 - email (String, Unique)
 - password (String, Hashed)
-- role (String)
+- role (String, Default: 'user')
 - full_name (String)
 - phone (String)
-- is_active (Boolean)
+- is_active (Boolean, Default: true)
 - created_at (Timestamp)
 - updated_at (Timestamp)
 - deleted_at (Timestamp, Soft Delete)
 
-### Patients Table
-- id (UUID, Primary Key)
-- nik (String, Unique, Indonesian ID)
-- full_name (String)
-- date_of_birth (Date)
-- gender (String)
-- address (String)
-- phone (String)
-- blood_type (String)
-- allergies (String)
-- emergency_contact (String)
-- emergency_phone (String)
-- created_at (Timestamp)
-- updated_at (Timestamp)
-- deleted_at (Timestamp, Soft Delete)
+### Inventories Table
 
-### Appointments Table
 - id (UUID, Primary Key)
-- patient_id (UUID, Foreign Key)
-- doctor_id (UUID, Foreign Key)
-- appointment_date (Timestamp)
-- status (String)
-- notes (String)
-- created_at (Timestamp)
-- updated_at (Timestamp)
-- deleted_at (Timestamp, Soft Delete)
-
-### Medical Records Table
-- id (UUID, Primary Key)
-- patient_id (UUID, Foreign Key)
-- doctor_id (UUID, Foreign Key)
-- visit_date (Timestamp)
-- chief_complaint (String)
-- diagnosis (String)
-- treatment (String)
-- prescription (String)
-- notes (String)
-- vital_signs (JSON String)
-- created_at (Timestamp)
-- updated_at (Timestamp)
-- deleted_at (Timestamp, Soft Delete)
-
-### Medicines Table
-- id (UUID, Primary Key)
-- name (String)
-- generic_name (String)
+- item_name (String, Not Null)
 - category (String)
-- manufacturer (String)
-- description (String)
+- quantity (BigInt)
 - unit (String)
-- price (Float)
-- is_active (Boolean)
-- created_at (Timestamp)
-- updated_at (Timestamp)
-- deleted_at (Timestamp, Soft Delete)
-
-### Inventory Table
-- id (UUID, Primary Key)
-- medicine_id (UUID, Foreign Key)
-- batch_number (String)
-- quantity (Integer)
-- expiry_date (Date)
-- purchase_date (Date)
+- expiry_date (Timestamp)
+- purchase_date (Timestamp)
 - supplier (String)
-- purchase_price (Float)
-- status (String)
+- purchase_price (Decimal)
+- status (String, Default: 'available')
 - created_at (Timestamp)
 - updated_at (Timestamp)
 - deleted_at (Timestamp, Soft Delete)
@@ -226,6 +158,7 @@ puskesmas/
 ## Deployment
 
 ### Local Development
+
 ```bash
 # Install dependencies
 go mod tidy
@@ -241,6 +174,7 @@ make run
 ```
 
 ### Docker Deployment
+
 ```bash
 # Build and run with Docker Compose
 make docker-build
@@ -251,6 +185,7 @@ docker-compose up -d
 ```
 
 ### Production
+
 ```bash
 # Build for production
 make build
@@ -275,4 +210,4 @@ ENVIRONMENT=production ./bin/puskesmas
 5. **Notifications**: SMS/Email notifications
 6. **Mobile API**: Mobile application support
 7. **Audit Trail**: Complete audit logging
-8. **Backup System**: Automated database backups 
+8. **Backup System**: Automated database backups

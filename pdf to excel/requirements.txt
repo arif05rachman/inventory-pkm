@@ -1,0 +1,17 @@
+# PDF to Excel Converter Dependencies
+# Install dengan: pip install -r requirements.txt
+
+# PDF processing
+PyMuPDF>=1.23.0
+
+# Excel processing
+pandas==2.1.4
+openpyxl==3.1.2
+
+# Optional: untuk GUI (jika diperlukan)
+# tkinter (sudah built-in dengan Python)
+
+# Development dependencies (optional)
+# pytest==7.4.3
+# black==23.11.0
+# flake8==6.1.0

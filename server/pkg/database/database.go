@@ -30,10 +30,6 @@ func InitDB(databaseURL string) (*gorm.DB, error) {
 	// Auto migrate models
 	err = DB.AutoMigrate(
 		&models.User{},
-		&models.Patient{},
-		&models.Appointment{},
-		&models.MedicalRecord{},
-		&models.Medicine{},
 		&models.Inventory{},
 	)
 	if err != nil {
@@ -46,4 +42,4 @@ func InitDB(databaseURL string) (*gorm.DB, error) {
 
 func GetDB() *gorm.DB {
 	return DB
-} 
+}

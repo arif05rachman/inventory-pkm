@@ -21,12 +21,12 @@ func NewInventoryController(db *gorm.DB) *InventoryController {
 
 func (ic *InventoryController) GetAllInventories(c *gin.Context) {
 	var inventories []models.Inventory
-	
+
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
 	offset := (page - 1) * limit
 
-	if err := ic.db.Preload("Medicine").Offset(offset).Limit(limit).Find(&inventories).Error; err != nil {
+	if err := ic.db.Offset(offset).Limit(limit).Find(&inventories).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch inventories"})
 		return
 	}
@@ -47,7 +47,7 @@ func (ic *InventoryController) GetInventoryByID(c *gin.Context) {
 	}
 
 	var inventory models.Inventory
-	if err := ic.db.Preload("Medicine").Where("id = ?", inventoryID).First(&inventory).Error; err != nil {
+	if err := ic.db.Where("id = ?", inventoryID).First(&inventory).Error; err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Inventory not found"})
 		return
 	}
@@ -117,4 +117,4 @@ func (ic *InventoryController) DeleteInventory(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Inventory deleted successfully"})
-} 
+}
